@@ -56,8 +56,26 @@ Link your local Git clone directly to After Effects (NTFS Junction on Windows wi
 
 ---
 
+## Panel Controls & Buttons Quick Reference
+
+| Area | Control / Button | Function |
+| :--- | :--- | :--- |
+| **Preview Bar** | **`Play` / `IN` / `OUT` / Scrubber** | Live 60fps `"Rakha Ganteng"` preview in Poppins; inspect entrance, exit, loop, blur, glow, 3D, or Alpha Matte clipping frame-by-frame. |
+| **Curve & Motion** | **`Ease` + `Tension (%)`** | Selects from 10 Speed-Graph curves (`Apple Decel 25/100`, `Apple Whip 85/85`, `Apple UI 40/80`, `Apple Spring`, etc.) and tunes curve sharpness (`25%..150%`). |
+| **Timing & Spread** | **`Dur (s)` / `Stagger (%)` / `Power (%)`** | Sets animation length, sequential delay overlap across units, and offset/blur/scale/glow multiplier. |
+| **Granularity** | **`By` / `Dir`** | Chooses unit scope (`Auto (Smart)`, `Chars`, `Words`, `Lines`) and stagger order (`Forward`, `Reverse`, `Center Out`, `Edges In`, `Random`, `All Together`). |
+| **Layer Sync** | **`Read Layer` / `Update Selected`** | Pulls existing Effect Controls from a Timeline layer into the panel, or pushes slider edits live back onto selected layers without re-applying. |
+| **Apply Actions** | **`Apply IN` / `Apply OUT` / `IN + OUT` / `Apply LOOP`** | Applies expression-driven animations cleanly at `inPoint`, `outPoint`, both, or comp-synced seamless loops (Text & Non-Text layers). |
+| **Pinned Reset Bar** | **`Auto-Reset ALL on Apply` + `Reset IN/LOOP/OUT/ALL`** | Always visible on front. Auto-cleans prior slots, `[TD-MATTE]` layers, and `Per-Character 3D` when checked (uncheck to stack `IN + LOOP + OUT`). |
+| **Tools Tab** | **Utilities & Updater** | Anchor centering, motion blur toggle, Split Lines/Words, Auto Matte toggle, duration-aware IN/OUT markers, and 1-click GitHub `Update Now`. |
+
+See the **[Complete User & Control Guide](docs/USER_GUIDE.md)** for full details and workflows.
+
+---
+
 ## Documentation & Verification
 
+- [Complete User & Button Guide](docs/USER_GUIDE.md)
 - [Research & Motion Architecture](docs/RESEARCH_AND_MOTION.md)
 - [Presets & Effect Controls Guide](docs/PRESETS_GUIDE.md)
 - Run automated tests (requires Node.js):
