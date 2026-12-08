@@ -20,6 +20,7 @@ const forbidden = [
   { name: "#target directive", re: /#target/gi },
   { name: ".forEach/.map", re: /\.(forEach|map)\s*\(/g },
   { name: "trailing comma", re: /,\s*[}\]]/g },
+  { name: "JSON.parse (unsupported in ES3)", re: /\bJSON\.parse\b/g },
 ];
 
 for (const chk of forbidden) {
@@ -50,6 +51,15 @@ for (const f of walkFiles(repoRoot)) {
   }
 }
 console.log("[PASS] Zero 'monde' references across repository files");
+
+// 3b. Validate version.json manifest matches TypeDeck.jsx SCRIPT_VERSION
+const manifestPath = path.join(repoRoot, "version.json");
+const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+const verMatch = code.match(/var\s+SCRIPT_VERSION\s*=\s*"([^"]+)"/);
+if (!verMatch || verMatch[1] !== manifest.version) {
+  throw new Error(`version.json (${manifest.version}) does not match SCRIPT_VERSION (${verMatch ? verMatch[1] : "missing"})`);
+}
+console.log(`[PASS] version.json matches SCRIPT_VERSION (${manifest.version})`);
 
 // 4. Mock AE ExtendScript environment
 class MockProp {
@@ -298,6 +308,7 @@ function makeControl() {
     children: [],
     text: "",
     value: false,
+    enabled: true,
     selection: null,
     items: [],
     preferredSize: [0, 0],
@@ -340,11 +351,114 @@ comp._layers.push(textLayer, nonTextLayer);
 comp.selectedLayers = [textLayer, nonTextLayer];
 
 const alerts = [];
+const virtualFs = new Map();
+const activeScriptPath = "C:/Users/video/AppData/Roaming/Adobe/After Effects/2025/Scripts/ScriptUI Panels/TypeDeck.jsx";
+virtualFs.set(activeScriptPath, code);
+virtualFs.set("C:/Windows/System32/curl.exe", "binary");
+
+let mockNetworkPerm = 0; // Start disabled so init doesn't auto-hit network
+let mockRemoteJson = JSON.stringify({
+  version: "1.1.0",
+  downloadUrl: "https://raw.githubusercontent.com/khallure/TypeDeck-AE/main/TypeDeck.jsx",
+  changelog: "Initial release",
+});
+let mockRemoteJsx = code.replace('var SCRIPT_VERSION = "1.1.0";', 'var SCRIPT_VERSION = "1.2.0";');
+
+class MockFile {
+  constructor(p) {
+    this.fsName = String(p).replace(/\\/g, "/");
+    this.encoding = "UTF-8";
+    this._mode = null;
+    this._buf = "";
+  }
+  get exists() {
+    return virtualFs.has(this.fsName);
+  }
+  get length() {
+    const val = virtualFs.get(this.fsName);
+    return val ? val.length : 0;
+  }
+  open(mode) {
+    this._mode = mode;
+    if (mode === "r") {
+      this._buf = virtualFs.get(this.fsName) || "";
+      return true;
+    }
+    if (mode === "w") {
+      this._buf = "";
+      return true;
+    }
+    return false;
+  }
+  read() {
+    return this._buf;
+  }
+  write(str) {
+    this._buf += String(str);
+  }
+  close() {
+    if (this._mode === "w") {
+      virtualFs.set(this.fsName, this._buf);
+    }
+    this._mode = null;
+  }
+  remove() {
+    virtualFs.delete(this.fsName);
+    return true;
+  }
+  copy(destFile) {
+    if (!this.exists) return false;
+    virtualFs.set(destFile.fsName, virtualFs.get(this.fsName));
+    return true;
+  }
+}
+
+const mockSettingsStore = new Map();
 const sandbox = {
   app: {
     project: { activeItem: comp },
     beginUndoGroup() {},
     endUndoGroup() {},
+    preferences: {
+      getPrefAsLong(sec, key) {
+        if (sec === "Main Pref Section" && key === "Pref_SCRIPTING_FILE_NETWORK_SECURITY") {
+          return mockNetworkPerm;
+        }
+        return 0;
+      },
+    },
+    settings: {
+      haveSetting(sec, key) {
+        return mockSettingsStore.has(`${sec}:${key}`);
+      },
+      getSetting(sec, key) {
+        return mockSettingsStore.get(`${sec}:${key}`);
+      },
+      saveSetting(sec, key, val) {
+        mockSettingsStore.set(`${sec}:${key}`, String(val));
+      },
+    },
+  },
+  $: {
+    os: "Windows 11",
+    fileName: activeScriptPath,
+  },
+  File: MockFile,
+  Folder: { temp: { fsName: "C:/Temp" } },
+  system: {
+    callSystem(cmd) {
+      const mOut = cmd.match(/-o\s+"([^"]+)"/);
+      const mUrl = cmd.match(/"(https:\/\/[^"]+)"/);
+      if (mOut && mUrl) {
+        const dest = mOut[1].replace(/\\/g, "/");
+        if (mUrl[1].indexOf("version.json") >= 0) {
+          virtualFs.set(dest, mockRemoteJson);
+        } else if (mUrl[1].indexOf("TypeDeck.jsx") >= 0) {
+          virtualFs.set(dest, mockRemoteJsx);
+        }
+      }
+      return "";
+    },
   },
   CompItem: MockCompItem,
   TextLayer: MockTextLayer,
@@ -358,7 +472,10 @@ const sandbox = {
   alert: (msg) => alerts.push(msg),
   Math,
   String,
+  Date,
+  RegExp,
   parseFloat,
+  parseInt,
   isNaN,
 };
 
@@ -771,3 +888,55 @@ for (const pr of nonTextLayer.transform.props) {
 }
 
 console.log(`[PASS] Tools + Granular Resets verified. Total expression evaluations: ${totalEvaluations}`);
+
+// 8. Test Auto-Updater UI & edge cases
+const btnCheckUpd = findBtn(toolsTab, "Check Update");
+const btnInstallUpd = findBtn(toolsTab, "Update Now");
+if (!btnCheckUpd || !btnInstallUpd) throw new Error("Missing Auto-Updater buttons in Tools tab");
+
+// Case A: Permission disabled
+mockNetworkPerm = 0;
+btnCheckUpd.onClick();
+if (btnInstallUpd.enabled) throw new Error("Update Now must stay disabled when permission is off");
+
+// Case B: Up to date (1.1.0 == 1.1.0)
+mockNetworkPerm = 1;
+btnCheckUpd.onClick();
+if (btnInstallUpd.enabled) throw new Error("Update Now must stay disabled when already on latest version");
+
+// Case C: Untrusted URL rejected
+mockRemoteJson = JSON.stringify({
+  version: "1.2.0",
+  downloadUrl: "https://evil.example.com/TypeDeck.jsx",
+  changelog: "Bad URL test",
+});
+btnCheckUpd.onClick();
+if (!btnInstallUpd.enabled) throw new Error("Check Update should detect 1.2.0");
+alerts.length = 0;
+btnInstallUpd.onClick();
+if (virtualFs.get(activeScriptPath) !== code) throw new Error("Untrusted URL should NOT overwrite active script!");
+
+// Case D: Corrupt download rejected
+mockRemoteJson = JSON.stringify({
+  version: "1.2.0",
+  downloadUrl: "https://raw.githubusercontent.com/khallure/TypeDeck-AE/main/TypeDeck.jsx",
+  changelog: "Corrupt test",
+});
+mockRemoteJsx = "corrupt short html error";
+btnCheckUpd.onClick();
+btnInstallUpd.onClick();
+if (virtualFs.get(activeScriptPath) !== code) throw new Error("Corrupt payload should NOT overwrite active script!");
+
+// Case E: Valid update 1.2.0 installs cleanly + creates .bak backup
+mockRemoteJsx = code.replace('var SCRIPT_VERSION = "1.1.0";', 'var SCRIPT_VERSION = "1.2.0";');
+alerts.length = 0;
+btnCheckUpd.onClick();
+if (!btnInstallUpd.enabled) throw new Error("Update Now should be enabled for v1.2.0");
+btnInstallUpd.onClick();
+if (virtualFs.get(activeScriptPath + ".bak") !== code) {
+  throw new Error("Backup .bak file does not match original script!");
+}
+if (!virtualFs.get(activeScriptPath).includes('var SCRIPT_VERSION = "1.2.0";')) {
+  throw new Error("Active script was not updated to v1.2.0!");
+}
+console.log("[PASS] Auto-Updater verified (permission check, up-to-date, untrusted URL rejection, corrupt rejection, .bak backup + v1.2.0 install)");

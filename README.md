@@ -21,6 +21,7 @@ Apply **stackable IN + LOOP + OUT** animations to any text layer—from a 2-lett
 - **Calibrated Easing Curves:** Built-in analytical `Apple Spring` (`k=115, c=15.35, m=1`), `Apple Expo Out`, `Smooth Cubic`, `Silky In-Out`, `Overshoot (Back)`, `Elastic Pop`, and `Linear`.
 - **Marker Retiming:** Drop `IN` and `OUT` layer markers via the `Tools` tab and drag them to snap transitions to music beats.
 - **Tools Tab Utilities:** `Center Anchor Point`, `Split Text -> Lines`, `Split Text -> Words`, `Add / Remove Auto Matte`, `Add IN / OUT Markers`, `Toggle Motion Blur`, and granular `Reset IN / LOOP / OUT / ALL`.
+- **1-Click In-Panel GitHub Auto-Updater (v1.1.0):** Check and install new versions from `khallure/TypeDeck-AE` directly inside **Tools > Updates** (with optional 24-hour startup check & automatic `.bak` backup) — no manual uninstall/reinstall needed!
 - **Dual Expression Engine Safe:** Pure ES3 ExtendScript & expressions compatible with both AE's JavaScript and Legacy ExtendScript engines.
 
 ---
@@ -43,6 +44,22 @@ Restart After Effects and open **Window > TypeDeck.jsx**.
 - **Run once:** `File > Scripts > Run Script File...` -> select `TypeDeck.jsx`.
 - **Dockable install:** Copy `TypeDeck.jsx` to your After Effects `Scripts/ScriptUI Panels/` folder and restart AE.
 
+### Developer Live-Link Mode
+Link your local Git clone directly to After Effects so `git pull` or local edits apply immediately without re-running the installer:
+- **Windows:** `powershell -ExecutionPolicy Bypass -File .\scripts\install-windows.ps1 -Link`
+- **macOS:** `./scripts/install-mac.sh --link`
+
+---
+
+## 1-Click In-Panel Auto-Update
+
+1. In After Effects, enable once: **Edit > Preferences > Scripting & Expressions > Allow Scripts to Write Files and Access Network**.
+2. Keep TypeDeck installed in **User Scope** (the default for `install-windows.bat` and `install-mac.sh`) so it can overwrite itself without Admin prompts.
+3. Open **Tools > Updates** and click **Check Update** (or leave **Auto-check (1x / 24h)** enabled). When a new release is available, click **Update Now**, then reopen **Window > TypeDeck.jsx**.
+
+**Publishing a future release:**
+Update `SCRIPT_VERSION` in `TypeDeck.jsx` + `version` & `changelog` in `version.json`, then commit and push to `main`. Every machine running TypeDeck can upgrade with 1 click.
+
 ---
 
 ## Panduan Cepat (Bahasa Indonesia)
@@ -51,7 +68,7 @@ Restart After Effects and open **Window > TypeDeck.jsx**.
 2. Select 1 atau beberapa layer di Timeline (teks panjang, teks pendek, atau Precomp/PNG).
 3. Pilih tab **Apple**, **IN / OUT**, atau **LOOP**, pilih preset, lalu klik **Apply IN**, **Apply OUT**, **IN + OUT**, atau **Apply LOOP**.
 4. Sesuaikan kecepatan, arah, easing, dan intensitas kapan saja lewat panel **Effect Controls (`F3`)** tanpa perlu ulang keyframe.
-5. Gunakan tab **Tools** untuk `Split Text -> Lines/Words`, `Center Anchor Point`, `Auto Matte`, atau pasang `IN / OUT Markers` agar transisi pas mengikuti beat musik.
+5. Gunakan tab **Tools** untuk `Split Text -> Lines/Words`, `Center Anchor Point`, `Auto Matte`, pasang `IN / OUT Markers`, atau klik **Check Update / Update Now** di bagian **Updates** untuk upgrade otomatis dari GitHub (pastikan izin *Allow Scripts to Write Files and Access Network* aktif di Preferences AE).
 
 ---
 

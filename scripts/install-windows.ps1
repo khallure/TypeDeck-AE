@@ -4,10 +4,13 @@
 .PARAMETER Scope
     User  (default): Installs to %APPDATA%\Adobe\After Effects\<ver>\Scripts\ScriptUI Panels (no admin required, AE 2020+).
     System: Installs to C:\Program Files\Adobe\Adobe After Effects <ver>\Support Files\Scripts\ScriptUI Panels (may require admin).
+.PARAMETER Link
+    Creates a live HardLink/SymbolicLink directly to the repo's TypeDeck.jsx (ideal for development/git pull auto-sync).
 #>
 param(
     [ValidateSet("User", "System")]
-    [string]$Scope = "User"
+    [string]$Scope = "User",
+    [switch]$Link
 )
 
 $ErrorActionPreference = "Stop"
@@ -61,8 +64,37 @@ foreach ($destDir in $targets) {
             New-Item -ItemType Directory -Force -Path $destDir | Out-Null
         }
         $destFile = Join-Path $destDir "TypeDeck.jsx"
-        Copy-Item -Path $sourceJsx -Destination $destFile -Force
-        Write-Host "[OK] Installed to: $destFile" -ForegroundColor Green
+        if ($Link) {
+            if (Test-Path $destFile) {
+                Remove-Item $destFile -Force
+            }
+            $srcRoot = [System.IO.Path]::GetPathRoot($sourceJsx)
+            $dstRoot = [System.IO.Path]::GetPathRoot($destFile)
+            $linked = $false
+            if ($srcRoot -ieq $dstRoot) {
+                try {
+                    New-Item -ItemType HardLink -Path $destFile -Target $sourceJsx -Force | Out-Null
+                    Write-Host "[LINK-HARD] Linked to: $destFile" -ForegroundColor Green
+                    $linked = $true
+                } catch {}
+            }
+            if (-not $linked) {
+                try {
+                    New-Item -ItemType SymbolicLink -Path $destFile -Target $sourceJsx -Force | Out-Null
+                    Write-Host "[LINK-SYM] Linked to: $destFile" -ForegroundColor Green
+                    $linked = $true
+                } catch {
+                    Write-Warning "Symlink failed (no Dev Mode/Admin); falling back to Copy."
+                }
+            }
+            if (-not $linked) {
+                Copy-Item -Path $sourceJsx -Destination $destFile -Force
+                Write-Host "[OK] Copied to: $destFile" -ForegroundColor Green
+            }
+        } else {
+            Copy-Item -Path $sourceJsx -Destination $destFile -Force
+            Write-Host "[OK] Installed to: $destFile" -ForegroundColor Green
+        }
         $installed++
     } catch {
         Write-Warning "Failed to copy to $destDir : $($_.Exception.Message)"

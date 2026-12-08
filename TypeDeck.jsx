@@ -1,5 +1,5 @@
 /*
- * TypeDeck.jsx (v1.0)
+ * TypeDeck.jsx (v1.1.0)
  * Dockable Kinetic Typography, Apple-Style Reveal & Seamless Loop Preset Deck for After Effects
  * Repository: https://github.com/khallure/TypeDeck-AE
  *
@@ -8,11 +8,17 @@
  *  - Expressions run identically in AE JavaScript & Legacy ExtendScript engines
  *  - Stackable 3-slot non-destructive system: [TD-IN], [TD-LOOP], [TD-OUT]
  *  - Universal adaptive timing & wavelength for 1-char headlines to multi-line paragraphs
+ *  - Built-in 1-click GitHub Auto-Updater (via version.json manifest)
  */
 
 (function (thisObj) {
     var SCRIPT_NAME = "TypeDeck";
-    var SCRIPT_VERSION = "1.0";
+    var SCRIPT_VERSION = "1.1.0";
+    var REPO_RAW_BASE = "https://raw.githubusercontent.com/khallure/TypeDeck-AE/main/";
+    var VERSION_URL = REPO_RAW_BASE + "version.json";
+    var DEFAULT_DOWNLOAD_URL = REPO_RAW_BASE + "TypeDeck.jsx";
+    var SETTINGS_SECTION = "TypeDeck";
+    var CHECK_INTERVAL_MS = 86400000;
     var TRANSFORM_MARKER = "// [TYPEDECK_TRANSFORM]";
     var MATTE_MARKER = "// [TYPEDECK_MATTE]";
     var MATTE_PREFIX = "[TD-MATTE] ";
@@ -1733,6 +1739,275 @@
     }
 
     // -------------------------------------------------------------------------
+    // Self-Updater & Settings Helpers (Strict ES3, Zero Dependencies)
+    // -------------------------------------------------------------------------
+
+    function extractJsonString(jsonText, key) {
+        var re = new RegExp("\"" + key + "\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"");
+        var m = re.exec(String(jsonText));
+        if (!m || m.length < 2) {
+            return "";
+        }
+        var raw = m[1];
+        var out = "";
+        var i;
+        for (i = 0; i < raw.length; i++) {
+            var ch = raw.charAt(i);
+            if (ch === "\\" && i + 1 < raw.length) {
+                var nx = raw.charAt(i + 1);
+                i++;
+                if (nx === "n") { out += "\n"; }
+                else if (nx === "r") { out += "\r"; }
+                else if (nx === "t") { out += "\t"; }
+                else { out += nx; }
+            } else {
+                out += ch;
+            }
+        }
+        return out;
+    }
+
+    function compareSemver(a, b) {
+        var pa = String(a).replace(/^v/i, "").split(".");
+        var pb = String(b).replace(/^v/i, "").split(".");
+        var len = Math.max(pa.length, pb.length);
+        var i;
+        for (i = 0; i < len; i++) {
+            var na = (i < pa.length) ? parseInt(pa[i], 10) : 0;
+            var nb = (i < pb.length) ? parseInt(pb[i], 10) : 0;
+            if (isNaN(na)) { na = 0; }
+            if (isNaN(nb)) { nb = 0; }
+            if (na > nb) { return 1; }
+            if (na < nb) { return -1; }
+        }
+        return 0;
+    }
+
+    function hasNetworkPermission() {
+        try {
+            return app.preferences.getPrefAsLong("Main Pref Section", "Pref_SCRIPTING_FILE_NETWORK_SECURITY") === 1;
+        } catch (err) {
+            return false;
+        }
+    }
+
+    function getSetting(key, defaultVal) {
+        try {
+            if (app.settings.haveSetting(SETTINGS_SECTION, key)) {
+                return String(app.settings.getSetting(SETTINGS_SECTION, key));
+            }
+        } catch (err) {}
+        return defaultVal;
+    }
+
+    function saveSetting(key, val) {
+        try {
+            app.settings.saveSetting(SETTINGS_SECTION, key, String(val));
+        } catch (err) {}
+    }
+
+    function readUtf8File(fileObj) {
+        if (!fileObj || !fileObj.exists) {
+            return "";
+        }
+        var content = "";
+        try {
+            fileObj.encoding = "UTF-8";
+            if (fileObj.open("r")) {
+                content = fileObj.read();
+                fileObj.close();
+            }
+        } catch (err) {
+            try { fileObj.close(); } catch (e2) {}
+            return "";
+        }
+        return content;
+    }
+
+    function hasUnsafeShellChars(str) {
+        return /["\x60$;|&\r\n]/.test(String(str));
+    }
+
+    function downloadToFile(url, destFile) {
+        if (String(url).indexOf(REPO_RAW_BASE) !== 0) {
+            return false;
+        }
+        if (hasUnsafeShellChars(url) || hasUnsafeShellChars(destFile.fsName)) {
+            return false;
+        }
+        var sep = (url.indexOf("?") < 0) ? "?" : "&";
+        var cacheBusted = url + sep + "t=" + (new Date()).getTime();
+        try {
+            if (destFile.exists) {
+                destFile.remove();
+            }
+        } catch (eRm) {}
+
+        var isWin = (typeof $ !== "undefined" && $.os && $.os.indexOf("Windows") >= 0);
+        try {
+            if (isWin) {
+                var curlWin = new File("C:/Windows/System32/curl.exe");
+                if (curlWin.exists) {
+                    system.callSystem("\"" + curlWin.fsName + "\" -fsSL --connect-timeout 4 --max-time 10 \"" + cacheBusted + "\" -o \"" + destFile.fsName + "\"");
+                } else {
+                    var psUrl = cacheBusted.replace(/'/g, "''");
+                    var psDest = destFile.fsName.replace(/'/g, "''");
+                    system.callSystem("powershell -NoProfile -WindowStyle Hidden -Command \"Invoke-WebRequest -UseBasicParsing -TimeoutSec 10 -Uri '" + psUrl + "' -OutFile '" + psDest + "'\"");
+                }
+            } else {
+                system.callSystem("/usr/bin/curl -fsSL --connect-timeout 4 --max-time 10 \"" + cacheBusted + "\" -o \"" + destFile.fsName + "\"");
+            }
+        } catch (err) {
+            return false;
+        }
+        return (destFile.exists && destFile.length > 0);
+    }
+
+    function checkForUpdate(silentMode) {
+        if (!hasNetworkPermission()) {
+            return {
+                ok: false,
+                noPerm: true,
+                message: silentMode
+                    ? ""
+                    : "Aktifkan izin AE dulu: Edit > Preferences > Scripting & Expressions > Allow Scripts to Write Files and Access Network."
+            };
+        }
+
+        var tmpJson = new File(Folder.temp.fsName + "/TypeDeck_version.json");
+        var fetched = downloadToFile(VERSION_URL, tmpJson);
+        if (!fetched) {
+            try { if (tmpJson.exists) { tmpJson.remove(); } } catch (eRm1) {}
+            return {
+                ok: false,
+                noPerm: false,
+                message: "Gagal cek update ke GitHub (cek koneksi internet)."
+            };
+        }
+
+        var raw = readUtf8File(tmpJson);
+        try { if (tmpJson.exists) { tmpJson.remove(); } } catch (eRm2) {}
+
+        var remoteVer = extractJsonString(raw, "version");
+        var dlUrl = extractJsonString(raw, "downloadUrl");
+        var changelog = extractJsonString(raw, "changelog");
+        if (!dlUrl) {
+            dlUrl = DEFAULT_DOWNLOAD_URL;
+        }
+
+        if (!remoteVer) {
+            return {
+                ok: false,
+                noPerm: false,
+                message: "Format version.json dari GitHub tidak valid."
+            };
+        }
+
+        saveSetting("lastUpdateCheckMs", String((new Date()).getTime()));
+        var hasUpd = compareSemver(remoteVer, SCRIPT_VERSION) > 0;
+        return {
+            ok: true,
+            hasUpdate: hasUpd,
+            remoteVersion: remoteVer,
+            downloadUrl: dlUrl,
+            changelog: changelog,
+            message: hasUpd
+                ? ("Update v" + remoteVer + " tersedia!")
+                : ("Sudah versi terbaru (v" + SCRIPT_VERSION + ").")
+        };
+    }
+
+    function isValidTypeDeckPayload(content) {
+        return (
+            typeof content === "string" &&
+            content.length > 5000 &&
+            content.indexOf("var SCRIPT_NAME = \"TypeDeck\";") >= 0 &&
+            content.indexOf("function buildUI(") >= 0 &&
+            content.indexOf("buildUI(thisObj);") >= 0
+        );
+    }
+
+    function installUpdate(downloadUrl, remoteVersion) {
+        if (!hasNetworkPermission()) {
+            return {
+                ok: false,
+                message: "Aktifkan izin AE dulu: Edit > Preferences > Scripting & Expressions > Allow Scripts to Write Files and Access Network."
+            };
+        }
+        var targetUrl = downloadUrl ? downloadUrl : DEFAULT_DOWNLOAD_URL;
+        if (targetUrl.indexOf(REPO_RAW_BASE) !== 0) {
+            return {
+                ok: false,
+                message: "URL update ditolak (harus berasal dari repo resmi khallure/TypeDeck-AE)."
+            };
+        }
+
+        var tmpJsx = new File(Folder.temp.fsName + "/TypeDeck_update.jsx");
+        var fetched = downloadToFile(targetUrl, tmpJsx);
+        if (!fetched) {
+            try { if (tmpJsx.exists) { tmpJsx.remove(); } } catch (eRm1) {}
+            return {
+                ok: false,
+                message: "Gagal mengunduh TypeDeck.jsx terbaru dari GitHub."
+            };
+        }
+
+        var newContent = readUtf8File(tmpJsx);
+        try { if (tmpJsx.exists) { tmpJsx.remove(); } } catch (eRm2) {}
+
+        if (!isValidTypeDeckPayload(newContent)) {
+            return {
+                ok: false,
+                message: "Download korup atau tidak valid. File TypeDeck.jsx lokal tetap aman (tidak ditimpa)."
+            };
+        }
+
+        var selfPath = (typeof $ !== "undefined" && $.fileName) ? String($.fileName) : "";
+        if (!selfPath) {
+            return {
+                ok: false,
+                message: "Lokasi file script tidak terdeteksi. Jalankan installer ulang dari repo."
+            };
+        }
+        var selfFile = new File(selfPath);
+        if (!selfFile.exists) {
+            return {
+                ok: false,
+                message: "File script aktif tidak ditemukan di: " + selfPath
+            };
+        }
+
+        try {
+            var bakFile = new File(selfFile.fsName + ".bak");
+            selfFile.copy(bakFile);
+        } catch (eBak) {}
+
+        try {
+            selfFile.encoding = "UTF-8";
+            if (!selfFile.open("w")) {
+                return {
+                    ok: false,
+                    readOnly: true,
+                    message: "Tidak punya izin tulis ke " + selfFile.fsName + " (mungkin di Program Files). Install 1x pakai install-windows.bat (User Scope) agar auto-update jalan tanpa Admin."
+                };
+            }
+            selfFile.write(newContent);
+            selfFile.close();
+        } catch (err) {
+            try { selfFile.close(); } catch (eClose) {}
+            return {
+                ok: false,
+                message: "Gagal menyimpan update ke disk: " + err.toString()
+            };
+        }
+
+        return {
+            ok: true,
+            version: remoteVersion
+        };
+    }
+
+    // -------------------------------------------------------------------------
     // ScriptUI Dockable Panel
     // -------------------------------------------------------------------------
 
@@ -2291,6 +2566,89 @@
         btnRstOut.onClick = function () { runReset("OUT"); };
         btnRstAll.onClick = function () { runReset("ALL"); };
 
+        var updPnl = toolsTab.add("panel", undefined, "Updates (GitHub Auto-Updater)");
+        updPnl.orientation = "column";
+        updPnl.alignChildren = ["fill", "top"];
+        updPnl.spacing = 4;
+        updPnl.margins = [8, 12, 8, 8];
+
+        var updStateTxt = updPnl.add("statictext", undefined, "Versi terpasang: v" + SCRIPT_VERSION, { multiline: true });
+        updStateTxt.preferredSize = [290, 26];
+        try {
+            updStateTxt.graphics.font = ScriptUI.newFont(updStateTxt.graphics.font.name, "REGULAR", 10);
+        } catch (eUF) {}
+
+        var autoUpdChk = updPnl.add("checkbox", undefined, "Auto-check update saat panel dibuka (1x / 24 jam)");
+        autoUpdChk.value = (getSetting("autoCheck", "1") === "1");
+        autoUpdChk.onClick = function () {
+            saveSetting("autoCheck", autoUpdChk.value ? "1" : "0");
+        };
+
+        var updBtnRow = updPnl.add("group");
+        updBtnRow.orientation = "row";
+        updBtnRow.alignChildren = ["fill", "center"];
+        updBtnRow.spacing = 6;
+        var btnCheckUpd = updBtnRow.add("button", undefined, "Check Update");
+        var btnInstallUpd = updBtnRow.add("button", undefined, "Update Now");
+        btnInstallUpd.enabled = false;
+
+        var pendingUpdate = null;
+
+        function handleUpdateCheckResult(res, silentMode) {
+            if (!res.ok) {
+                pendingUpdate = null;
+                btnInstallUpd.enabled = false;
+                if (!silentMode && res.message) {
+                    updStateTxt.text = res.message;
+                    statusTxt.text = res.message;
+                }
+                return;
+            }
+            if (res.hasUpdate) {
+                pendingUpdate = res;
+                btnInstallUpd.enabled = true;
+                var infoStr = "Update v" + res.remoteVersion + " tersedia!" + (res.changelog ? (" " + res.changelog) : "");
+                updStateTxt.text = infoStr;
+                statusTxt.text = "Update TypeDeck v" + res.remoteVersion + " tersedia! Buka tab Tools -> Update Now.";
+            } else {
+                pendingUpdate = null;
+                btnInstallUpd.enabled = false;
+                updStateTxt.text = "Sudah versi terbaru (v" + SCRIPT_VERSION + ").";
+                if (!silentMode) {
+                    statusTxt.text = "TypeDeck v" + SCRIPT_VERSION + " sudah versi terbaru.";
+                }
+            }
+        }
+
+        btnCheckUpd.onClick = function () {
+            updStateTxt.text = "Mengecek update ke GitHub...";
+            var res = checkForUpdate(false);
+            handleUpdateCheckResult(res, false);
+        };
+
+        btnInstallUpd.onClick = function () {
+            if (!pendingUpdate || !pendingUpdate.hasUpdate) {
+                var recheck = checkForUpdate(false);
+                handleUpdateCheckResult(recheck, false);
+                if (!pendingUpdate || !pendingUpdate.hasUpdate) {
+                    return;
+                }
+            }
+            var inst = installUpdate(pendingUpdate.downloadUrl, pendingUpdate.remoteVersion);
+            if (inst.ok) {
+                btnInstallUpd.enabled = false;
+                pendingUpdate = null;
+                var okMsg = "Berhasil update ke v" + inst.version + "! Tutup & buka ulang Window > TypeDeck.jsx.";
+                updStateTxt.text = okMsg;
+                statusTxt.text = okMsg;
+                alert(okMsg, SCRIPT_NAME);
+            } else {
+                updStateTxt.text = inst.message;
+                statusTxt.text = inst.message;
+                alert(inst.message, SCRIPT_NAME);
+            }
+        };
+
         // Status Footer
         var statusPnl = win.add("panel", undefined, "Status");
         statusPnl.orientation = "column";
@@ -2308,6 +2666,20 @@
             win.center();
             win.show();
         }
+
+        // Silent startup update check (at most once per 24h, only when permission is granted)
+        try {
+            if (autoUpdChk.value && hasNetworkPermission()) {
+                var lastMs = parseNum(getSetting("lastUpdateCheckMs", "0"), 0);
+                var nowMs = (new Date()).getTime();
+                if ((nowMs - lastMs) >= CHECK_INTERVAL_MS) {
+                    var silentRes = checkForUpdate(true);
+                    if (silentRes.ok) {
+                        handleUpdateCheckResult(silentRes, true);
+                    }
+                }
+            }
+        } catch (eAuto) {}
 
         return win;
     }

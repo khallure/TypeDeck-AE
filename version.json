@@ -1,0 +1,6 @@
+{
+  "version": "1.1.0",
+  "released": "2026-12-08",
+  "downloadUrl": "https://raw.githubusercontent.com/khallure/TypeDeck-AE/main/TypeDeck.jsx",
+  "changelog": "Added 1-click in-panel GitHub Auto-Updater, optional 24h startup check, version.json manifest, and live Dev-Link installer mode."
+}
