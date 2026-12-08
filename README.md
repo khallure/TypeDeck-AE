@@ -1,28 +1,29 @@
 # TypeDeck — Kinetic, Apple-Style & Loop Preset Deck for After Effects
 
+*by khallure studios*
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-![After Effects](https://img.shields.io/badge/Adobe%20After%20Effects-CC%202019%E2%80%932026%2B-9999FF)
-![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(Pure%20ExtendScript)-brightgreen)
+![After Effects](https://img.shields.io/badge/Adobe%20After%20Effects-2021%E2%80%932026%2B-9999FF)
+![Architecture](https://img.shields.io/badge/Architecture-CEP%2012%20HTML5%20Extension-brightgreen)
 
-**TypeDeck** is a lightweight, dockable ScriptUI panel for Adobe After Effects inspired by **Mister Horse Animation Composer**, **Apple keynote/commercial kinetic typography**, and expression-driven text rigs.
+**TypeDeck** is a modern **CEP HTML5 Extension** panel for Adobe After Effects inspired by **Mister Horse Animation Composer**, **Apple keynote/commercial kinetic typography**, **Creatoroly / TryDemotion UI motion**, and expression-driven text rigs.
 
-Apply **stackable IN + LOOP + OUT** animations to any text layer—from a 2-letter badge to a multi-line paragraph—or any Precomp/PNG/Shape layer in one click, with zero keyframes and 100% live Effect Controls.
+Apply **Auto-Reset** or **stackable IN + LOOP + OUT** animations to any text layer—from a 2-letter badge to a multi-line paragraph—or any Precomp/PNG/Shape layer in one click, with zero keyframes, true 60fps HTML5/CSS3 live previewing, and live Effect Controls.
 
 ---
 
-## Key Features
+## Key Features (v1.2.0)
 
-- **21 Built-in Presets Across 3 Tabs:**
-  - **Apple (7 presets):** *Keynote Blur & Focus*, *Apple Spring Rise*, *Masked Line Slide (Auto Matte)*, *Pro Product Slam*, *Center Split Reveal*, *Don't Blink Kinetic Pop*, and *Keynote Subtle Drift [LOOP]*.
+- **True 60fps HTML5 Live Preview (`Rakha Ganteng` in Poppins):** Smooth GPU-accelerated preview directly inside the panel—rendering crisp **Poppins** glyphs with zero overlap alongside genuine CSS blur, Portal Glow shadows, Alpha Matte baseline masking, horizontal/vertical sweeps, 3D flips, scramble decode, and seamless loops.
+- **Crisp SVG Ease Speed-Graph:** Visualizes velocity profile `v(t)` in solid blue alongside the eased curve `e(t)` in dashed gold with a 60fps synced playhead dot—updating live as you switch Ease modes or drag `Tension (%)`.
+- **Pinned Front Reset Animation Bar + Auto-Reset ALL:** Keep **Reset IN**, **Reset LOOP**, **Reset OUT**, and **Reset ALL** always accessible at the bottom of the panel (outside tabs). **`Auto-Reset ALL on Apply`** (enabled by default) automatically clears prior IN/LOOP/OUT animators, `[TD-MATTE]` boxes, and `Per-Character 3D` state before applying a new preset—or uncheck it anytime to intentionally layer `IN + LOOP + OUT`.
+- **24 Studio-Calibrated Presets Across 3 Tabs:**
+  - **Apple (10 presets):** *Keynote Optical Focus*, *Portal Luminous Reveal*, *Creatoroly Tint Pop*, *Apple Whip Slide*, *Masked Baseline Reveal*, *Apple Spring Rise*, *Liquid Glass Float*, *Pro Keynote Impact*, *Kinetic Cut Pop*, and *Apple Ambient Sheen [LOOP]*.
   - **IN / OUT (8 presets):** *Slide Up & Fade*, *Overshoot Pop*, *Elastic Drop & Tilt*, *Tracking Expand & Blur*, *3D Flip Cascade*, *Decode / Scramble Matrix*, *Typewriter Crisp*, and *Scale & Skew Whip*.
   - **LOOP (6 seamless presets):** *Golden Wave Float*, *Bouncy Squash & Stretch*, *Rhythm Pulse*, *Luxury Shimmer & Breath*, *Retro Rubber Sway*, and *Organic Wiggle Drift*.
-- **Stackable 3-Slot Engine (`[TD-IN]`, `[TD-LOOP]`, `[TD-OUT]`):** Mix and match any IN, LOOP, and OUT preset on the same layer without overwriting each other.
-- **Universal Text-Length Adaptivity:** `Auto (Smart)` detects characters, words, and lines so staggers always complete within `Duration (s)` and wave loops never collapse on long copy.
-- **Calibrated Easing Curves:** Built-in analytical `Apple Spring` (`k=115, c=15.35, m=1`), `Apple Expo Out`, `Smooth Cubic`, `Silky In-Out`, `Overshoot (Back)`, `Elastic Pop`, and `Linear`.
-- **Marker Retiming:** Drop `IN` and `OUT` layer markers via the `Tools` tab and drag them to snap transitions to music beats.
-- **Tools Tab Utilities:** `Center Anchor Point`, `Split Text -> Lines`, `Split Text -> Words`, `Add / Remove Auto Matte`, `Add IN / OUT Markers`, `Toggle Motion Blur`, and granular `Reset IN / LOOP / OUT / ALL`.
-- **1-Click In-Panel GitHub Auto-Updater (v1.1.0):** Check and install new versions from `khallure/TypeDeck-AE` directly inside **Tools > Updates** (with optional 24-hour startup check & automatic `.bak` backup) — no manual uninstall/reinstall needed!
-- **Dual Expression Engine Safe:** Pure ES3 ExtendScript & expressions compatible with both AE's JavaScript and Legacy ExtendScript engines.
+- **10-Curve Cubic-Bezier & Spring Easing Engine + Tension:** Includes `Apple Decel (25/100)`, `Apple Whip (85/85)`, `Apple UI (40/80)`, `Apple Spring`, `Apple Expo Out`, `Smooth Cubic`, `Silky In-Out`, `Overshoot (Back)`, `Elastic Pop`, and `Linear` — all tunable via `Tension (%)`.
+- **Slider-Driven UI & Post-Apply Layer Sync:** Adjust settings with responsive sliders, then re-adjust already-applied layers directly in **Effect Controls (`F3`)** or via **`Read Layer` / `Update Selected`** right inside TypeDeck.
+- **1-Click Node.js GitHub Auto-Updater (Instant Reload):** Check and install new updates from `khallure/TypeDeck-AE` inside **Tools > Updates** (or via optional 24-hour startup check). After downloading validated extension files with `.bak` backups, the panel reloads both ExtendScript and HTML UI in place—no manual AE reinstall needed.
 
 ---
 
@@ -30,22 +31,18 @@ Apply **stackable IN + LOOP + OUT** animations to any text layer—from a 2-lett
 
 ### Windows (1-Click)
 1. Clone or download this repository.
-2. Double-click [`scripts/install-windows.bat`](scripts/install-windows.bat) (or run [`scripts/install-windows.ps1`](scripts/install-windows.ps1) in PowerShell).
-3. Restart Adobe After Effects and open **Window > TypeDeck.jsx**.
+2. Double-click [`scripts/install-windows.bat`](scripts/install-windows.bat) (or run [`scripts/install-windows.ps1`](scripts/install-windows.ps1) in PowerShell). This automatically copies `extension/` to `%APPDATA%\Adobe\CEP\extensions\com.khallure.typedeck` (no Admin required) and enables `PlayerDebugMode = 1` for CSXS.9–CSXS.13.
+3. Restart Adobe After Effects once and open **Window > Extensions > TypeDeck**.
 
 ### macOS
 ```bash
 chmod +x scripts/install-mac.sh
 ./scripts/install-mac.sh
 ```
-Restart After Effects and open **Window > TypeDeck.jsx**.
-
-### Manual / Quick Run (Any OS)
-- **Run once:** `File > Scripts > Run Script File...` -> select `TypeDeck.jsx`.
-- **Dockable install:** Copy `TypeDeck.jsx` to your After Effects `Scripts/ScriptUI Panels/` folder and restart AE.
+Restart After Effects once and open **Window > Extensions > TypeDeck**.
 
 ### Developer Live-Link Mode
-Link your local Git clone directly to After Effects so `git pull` or local edits apply immediately without re-running the installer:
+Link your local Git clone directly to After Effects (NTFS Junction on Windows without Admin / Symlink on macOS) so `git pull` or local edits reflect immediately on panel reload:
 - **Windows:** `powershell -ExecutionPolicy Bypass -File .\scripts\install-windows.ps1 -Link`
 - **macOS:** `./scripts/install-mac.sh --link`
 
@@ -53,22 +50,9 @@ Link your local Git clone directly to After Effects so `git pull` or local edits
 
 ## 1-Click In-Panel Auto-Update
 
-1. In After Effects, enable once: **Edit > Preferences > Scripting & Expressions > Allow Scripts to Write Files and Access Network**.
-2. Keep TypeDeck installed in **User Scope** (the default for `install-windows.bat` and `install-mac.sh`) so it can overwrite itself without Admin prompts.
-3. Open **Tools > Updates** and click **Check Update** (or leave **Auto-check (1x / 24h)** enabled). When a new release is available, click **Update Now**, then reopen **Window > TypeDeck.jsx**.
-
-**Publishing a future release:**
-Update `SCRIPT_VERSION` in `TypeDeck.jsx` + `version` & `changelog` in `version.json`, then commit and push to `main`. Every machine running TypeDeck can upgrade with 1 click.
-
----
-
-## Panduan Cepat (Bahasa Indonesia)
-
-1. Install lewat `scripts/install-windows.bat` (Windows) atau `scripts/install-mac.sh` (macOS), lalu buka di After Effects lewat **Window > TypeDeck.jsx**.
-2. Select 1 atau beberapa layer di Timeline (teks panjang, teks pendek, atau Precomp/PNG).
-3. Pilih tab **Apple**, **IN / OUT**, atau **LOOP**, pilih preset, lalu klik **Apply IN**, **Apply OUT**, **IN + OUT**, atau **Apply LOOP**.
-4. Sesuaikan kecepatan, arah, easing, dan intensitas kapan saja lewat panel **Effect Controls (`F3`)** tanpa perlu ulang keyframe.
-5. Gunakan tab **Tools** untuk `Split Text -> Lines/Words`, `Center Anchor Point`, `Auto Matte`, pasang `IN / OUT Markers`, atau klik **Check Update / Update Now** di bagian **Updates** untuk upgrade otomatis dari GitHub (pastikan izin *Allow Scripts to Write Files and Access Network* aktif di Preferences AE).
+1. Keep TypeDeck installed in **User Scope** (the default for `install-windows.bat` and `install-mac.sh`) so it can update files cleanly without Admin prompts.
+2. Open **Tools > Updates** and click **Check Update** (or keep **Auto-check for updates on launch (24h)** enabled).
+3. When a release is available, click **Update Now** — TypeDeck downloads the verified extension files from `khallure/TypeDeck-AE`, creates `.bak` backups, reloads `typedeck_host.jsx`, and refreshes the panel automatically.
 
 ---
 

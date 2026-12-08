@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TypeDeck — by khallure studios</title>
+    <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+    <div id="appShell" class="app-shell">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="brand-group">
+                <span class="brand-title">TypeDeck</span>
+                <span class="brand-watermark">by khallure studios</span>
+            </div>
+            <button id="btnVersionPill" class="version-pill" type="button" title="Version info & GitHub updates">
+                <span id="versionLabel">v1.2.0</span>
+                <span id="updateBadgeDot" class="update-dot hidden"></span>
+            </button>
+        </header>
+
+        <!-- Live 60fps Preview Stage -->
+        <section class="preview-section">
+            <div id="previewStage" class="preview-stage" title="Live 60fps preview of selected preset & curve settings">
+                <div class="preview-stage-top">
+                    <span id="previewBadge" class="preview-badge mode-in">APPLE IN</span>
+                    <span id="previewPresetName" class="preview-preset-name">Keynote Optical Focus</span>
+                </div>
+                <div id="previewMatteMask" class="preview-matte-mask">
+                    <div id="previewText" class="preview-text" aria-label="Rakha Ganteng preview"></div>
+                    <div class="preview-matte-line"></div>
+                </div>
+                <div class="preview-progress-track">
+                    <div id="previewProgressBar" class="preview-progress-bar"></div>
+                </div>
+            </div>
+
+            <div class="preview-controls">
+                <button id="btnPlay" class="btn-mini btn-play" type="button" title="Play or pause continuous live preview">Play</button>
+                <button id="btnPrevIn" class="btn-mini btn-mode active" type="button" title="Preview IN entrance animation">IN</button>
+                <button id="btnPrevOut" class="btn-mini btn-mode" type="button" title="Preview OUT exit animation">OUT</button>
+                <input id="previewScrub" class="scrub-slider" type="range" min="0" max="1000" value="1000" title="Scrub preview timeline frame by frame" />
+                <span id="previewTime" class="preview-time">0.80s</span>
+            </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <nav class="tab-nav" role="tablist">
+            <button id="tabBtnApple" class="tab-btn active" type="button" data-tab="Apple" role="tab">Apple</button>
+            <button id="tabBtnInOut" class="tab-btn" type="button" data-tab="INOUT" role="tab">IN / OUT</button>
+            <button id="tabBtnLoop" class="tab-btn" type="button" data-tab="LOOP" role="tab">LOOP</button>
+            <button id="tabBtnTools" class="tab-btn" type="button" data-tab="Tools" role="tab">Tools</button>
+        </nav>
+
+        <!-- Main Scrollable Tab Content -->
+        <main class="tab-content">
+            <!-- Shared Anim Tab View (Apple & IN / OUT) -->
+            <section id="panelAnim" class="tab-pane active">
+                <div id="presetList" class="preset-list" role="listbox" aria-label="Animation Presets"></div>
+                <div id="presetDesc" class="preset-desc">Signature Apple focus pull: 94% Z-depth scale, fast opacity, optical blur &amp; tracking settle</div>
+
+                <div class="controls-split">
+                    <!-- Live Crisp SVG Speed Graph -->
+                    <div class="graph-card" title="Blue solid = Speed profile (velocity peak); Gold dashed = Value curve progression (0% to 100%)">
+                        <svg id="speedGraphSvg" class="speed-graph-svg" viewBox="0 0 130 132" preserveAspectRatio="none"></svg>
+                    </div>
+
+                    <!-- Right Sliders -->
+                    <div class="sliders-col">
+                        <div class="ctrl-row" title="Acceleration & deceleration curve shape applied to motion">
+                            <label class="ctrl-label" for="selEase">Ease</label>
+                            <select id="selEase" class="ae-select"></select>
+                        </div>
+
+                        <div class="ctrl-row" title="Tightens or relaxes how sharply the Ease curve pulls (25% = soft, 150% = ultra snappy)">
+                            <label class="ctrl-label" for="sldTension">Tension</label>
+                            <input id="sldTension" class="ae-slider" type="range" min="25" max="150" step="1" value="100" />
+                            <input id="numTension" class="ae-num" type="number" min="25" max="150" step="1" value="100" />
+                            <span class="ctrl-unit">%</span>
+                        </div>
+
+                        <div class="ctrl-row" title="Total duration of the animation in seconds (lower = faster, higher = slower)">
+                            <label class="ctrl-label" for="sldDur">Dur (s)</label>
+                            <input id="sldDur" class="ae-slider" type="range" min="0.10" max="2.50" step="0.01" value="0.80" />
+                            <input id="numDur" class="ae-num" type="number" min="0.05" max="10" step="0.01" value="0.80" />
+                            <span class="ctrl-unit">s</span>
+                        </div>
+
+                        <div class="ctrl-row" title="Sequential offset delay between characters/words (0% = all together, 95% = wide cascade)">
+                            <label class="ctrl-label" for="sldStagger">Stagger</label>
+                            <input id="sldStagger" class="ae-slider" type="range" min="0" max="95" step="1" value="48" />
+                            <input id="numStagger" class="ae-num" type="number" min="0" max="95" step="1" value="48" />
+                            <span class="ctrl-unit">%</span>
+                        </div>
+
+                        <div class="ctrl-row" title="Overall intensity multiplier for offset distance, scale punch, blur, rotation & tracking">
+                            <label class="ctrl-label" for="sldPower">Power</label>
+                            <input id="sldPower" class="ae-slider" type="range" min="0" max="200" step="1" value="100" />
+                            <input id="numPower" class="ae-num" type="number" min="0" max="200" step="1" value="100" />
+                            <span class="ctrl-unit">%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- By & Dir Row -->
+                <div class="split-2col">
+                    <div class="inline-field" title="Text unit granularity: Auto (Smart) adapts per character, word, or line automatically based on text length">
+                        <label class="mini-label" for="selUnit">By</label>
+                        <select id="selUnit" class="ae-select"></select>
+                    </div>
+                    <div class="inline-field" title="Stagger playback order across units (Left-to-Right, Right-to-Left, Center Out, Edges In, Random, or Simultaneous)">
+                        <label class="mini-label" for="selDir">Dir</label>
+                        <select id="selDir" class="ae-select"></select>
+                    </div>
+                </div>
+
+                <!-- Auto-defaults + Layer Sync -->
+                <div class="sync-toolbar">
+                    <label class="chk-label" title="Automatically load each preset's calibrated Ease, Tension, Duration & Stagger defaults when selected">
+                        <input id="chkAutoDefaults" type="checkbox" checked />
+                        <span>Auto-defaults</span>
+                    </label>
+                    <div class="sync-btns">
+                        <button id="btnReadLayer" class="btn-secondary" type="button" title="Read live TypeDeck Effect Controls from the selected AE layer back into these sliders">Read Layer</button>
+                        <button id="btnUpdateSelected" class="btn-secondary accent-outline" type="button" title="Push current Ease, Tension, Duration, Stagger, Dir & Power live to selected AE layers without re-applying">Update Selected</button>
+                    </div>
+                </div>
+
+                <!-- Apply Actions -->
+                <div id="animApplyRow" class="apply-row">
+                    <button id="btnApplyIn" class="btn-primary btn-in" type="button" title="Apply entrance animation at layer inPoint (or IN marker)">Apply IN</button>
+                    <button id="btnApplyOut" class="btn-primary btn-out" type="button" title="Apply exit animation ending at layer outPoint (or OUT marker)">Apply OUT</button>
+                    <button id="btnApplyBoth" class="btn-primary btn-both" type="button" title="Apply matching entrance (IN) and exit (OUT) animations together">IN + OUT</button>
+                </div>
+            </section>
+
+            <!-- LOOP Tab View -->
+            <section id="panelLoop" class="tab-pane">
+                <div id="loopPresetList" class="preset-list compact" role="listbox" aria-label="Loop Presets"></div>
+                <div id="loopPresetDesc" class="preset-desc">Smooth sinusoidal vertical wave with slope-aligned rotation and subtle squash</div>
+
+                <label class="chk-label block-chk" title="Automatically lock loop period to Composition Duration for zero-seam continuous looping">
+                    <input id="chkLoopSync" type="checkbox" checked />
+                    <span>Seamless Sync to Comp Duration</span>
+                </label>
+
+                <div class="split-2col">
+                    <div class="inline-field" title="Text unit granularity driven by the loop wave">
+                        <label class="mini-label" for="selLoopUnit">By</label>
+                        <select id="selLoopUnit" class="ae-select"></select>
+                    </div>
+                    <div class="inline-field" title="Wave propagation order across text units">
+                        <label class="mini-label" for="selLoopDir">Dir</label>
+                        <select id="selLoopDir" class="ae-select"></select>
+                    </div>
+                </div>
+
+                <div class="card-block">
+                    <div class="ctrl-row" title="Number of complete wave cycles inside the loop duration">
+                        <label class="ctrl-label" for="sldLoopCycles">Cycles</label>
+                        <input id="sldLoopCycles" class="ae-slider" type="range" min="1" max="16" step="1" value="4" />
+                        <input id="numLoopCycles" class="ae-num" type="number" min="1" max="16" step="1" value="4" />
+                        <span class="ctrl-unit">x</span>
+                    </div>
+                    <div class="ctrl-row" title="Loop motion amplitude multiplier">
+                        <label class="ctrl-label" for="sldLoopPower">Power</label>
+                        <input id="sldLoopPower" class="ae-slider" type="range" min="0" max="200" step="1" value="100" />
+                        <input id="numLoopPower" class="ae-num" type="number" min="0" max="200" step="1" value="100" />
+                        <span class="ctrl-unit">%</span>
+                    </div>
+                    <div class="ctrl-row" title="Phase spread delay between neighboring letters or words">
+                        <label class="ctrl-label" for="sldLoopSpread">Spread</label>
+                        <input id="sldLoopSpread" class="ae-slider" type="range" min="0.00" max="1.50" step="0.01" value="0.45" />
+                        <input id="numLoopSpread" class="ae-num" type="number" min="0.00" max="1.50" step="0.01" value="0.45" />
+                        <span class="ctrl-unit"></span>
+                    </div>
+                </div>
+
+                <div class="sync-toolbar right-only">
+                    <div class="sync-btns">
+                        <button id="btnReadLoop" class="btn-secondary" type="button" title="Read live LOOP controls from selected AE layer">Read Layer</button>
+                        <button id="btnUpdateLoop" class="btn-secondary accent-outline" type="button" title="Update live LOOP controls on selected AE layers">Update Selected</button>
+                    </div>
+                </div>
+
+                <div class="apply-row single">
+                    <button id="btnApplyLoop" class="btn-primary btn-loop" type="button" title="Apply seamless ambient LOOP expression to selected layer(s)">Apply LOOP</button>
+                </div>
+            </section>
+
+            <!-- Tools Tab View -->
+            <section id="panelTools" class="tab-pane">
+                <div class="tool-card">
+                    <div class="card-title">Motion &amp; Text Utilities</div>
+                    <div class="tools-grid">
+                        <button id="btnToolCenterAnchor" class="btn-tool" type="button" title="Center layer anchor point cleanly without moving visual position">Center Anchor Point</button>
+                        <button id="btnToolMotionBlur" class="btn-tool" type="button" title="Enable comp Motion Blur and toggle it on selected layers">Toggle Motion Blur</button>
+                        <button id="btnToolSplitLines" class="btn-tool" type="button" title="Split multi-line text layer into positioned line layers">Split Text &rarr; Lines</button>
+                        <button id="btnToolSplitWords" class="btn-tool" type="button" title="Split text layer into positioned per-word layers">Split Text &rarr; Words</button>
+                        <button id="btnToolToggleMatte" class="btn-tool" type="button" title="Create or remove a dynamic sourceRect-linked Alpha Matte box above selected layer(s)">Toggle Auto Matte</button>
+                        <button id="btnToolAddMarkers" class="btn-tool" type="button" title="Add draggable IN & OUT markers on the layer; split-drag marker duration to override speed">Add IN / OUT Markers</button>
+                    </div>
+                </div>
+
+                <div class="tool-card">
+                    <div class="card-title">Updates (GitHub Auto-Updater)</div>
+                    <div id="updStatusText" class="upd-status">Installed version: v1.2.0</div>
+                    <div id="updChangelog" class="upd-changelog hidden"></div>
+                    <label class="chk-label block-chk">
+                        <input id="chkAutoCheckUpd" type="checkbox" checked />
+                        <span>Auto-check for updates on launch (24h)</span>
+                    </label>
+                    <div class="upd-btn-row">
+                        <button id="btnCheckUpdate" class="btn-secondary" type="button">Check Update</button>
+                        <button id="btnUpdateNow" class="btn-primary btn-in" type="button" disabled>Update Now</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Pinned Front Reset Animation Bar (Always Visible) -->
+        <section id="resetBar" class="reset-bar">
+            <div class="reset-bar-head">
+                <span class="reset-bar-title">Reset Animation</span>
+                <label class="chk-label mini-chk" title="Automatically cleans previous IN, LOOP, OUT, Auto-Matte & 3D before applying a new preset. Uncheck to intentionally stack slots.">
+                    <input id="chkAutoResetAll" type="checkbox" checked />
+                    <span>Auto-Reset ALL on Apply</span>
+                </label>
+            </div>
+            <div class="reset-btn-row">
+                <button id="btnResetIn" class="btn-reset" type="button" title="Remove IN slot controls, animators & unused matte">Reset IN</button>
+                <button id="btnResetLoop" class="btn-reset" type="button" title="Remove LOOP slot controls & animators">Reset LOOP</button>
+                <button id="btnResetOut" class="btn-reset" type="button" title="Remove OUT slot controls, animators & unused matte">Reset OUT</button>
+                <button id="btnResetAll" class="btn-reset btn-reset-danger" type="button" title="Clear ALL TypeDeck IN/LOOP/OUT animators, Auto-Matte boxes, 3D & transform expressions">Reset ALL</button>
+            </div>
+        </section>
+
+        <!-- Footer Status Bar -->
+        <footer id="statusBar" class="status-bar" data-state="idle">
+            <span class="status-dot"></span>
+            <span id="statusText" class="status-text">Ready &mdash; Select layer(s) in Timeline and choose a preset.</span>
+        </footer>
+    </div>
+
+    <script src="./presets.js"></script>
+    <script src="./app.js"></script>
+</body>
+</html>

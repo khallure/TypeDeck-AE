@@ -1,6 +1,6 @@
 @echo off
 setlocal
-echo Installing TypeDeck.jsx to Adobe After Effects ScriptUI Panels...
+echo Installing TypeDeck CEP Extension to Adobe After Effects...
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0install-windows.ps1" -Scope User
 if %ERRORLEVEL% NEQ 0 (
     echo.

@@ -1,6 +1,15 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "released": "2026-12-08",
   "downloadUrl": "https://raw.githubusercontent.com/khallure/TypeDeck-AE/main/TypeDeck.jsx",
-  "changelog": "Added 1-click in-panel GitHub Auto-Updater, optional 24h startup check, version.json manifest, and live Dev-Link installer mode."
+  "cepBaseUrl": "https://raw.githubusercontent.com/khallure/TypeDeck-AE/main/extension/",
+  "cepFiles": [
+    "CSXS/manifest.xml",
+    "client/index.html",
+    "client/style.css",
+    "client/presets.js",
+    "client/app.js",
+    "host/typedeck_host.jsx"
+  ],
+  "changelog": "TypeDeck v1.2.0 CEP 12 HTML5 Extension: true 60fps Poppins preview ('Rakha Ganteng'), live SVG Speed Graph, Apple/Creatoroly 24-preset deck, pinned Reset Animation bar + Auto-Reset ALL on Apply, full Auto-Matte & 3D cleanup, and 1-click Node.js GitHub Auto-Updater."
 }

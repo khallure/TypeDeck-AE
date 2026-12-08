@@ -1,57 +1,59 @@
 # TypeDeck Preset & Effect Controls Guide
 
-## Tabs Overview
+## Live 60fps Preview, SVG Speed Graph & Reset Bar
 
-### 1. Apple (7 Presets)
-1. **Keynote Blur & Focus** — Blur (`20px`) + expanded tracking (`+22`) + subtle scale settle (`106%`) + opacity fade.
-2. **Apple Spring Rise** — Vertical rise (`+42px`) + subtle blur (`8px`) using calibrated Apple spring physics.
-3. **Masked Line Slide (Auto Matte)** — Slides lines smoothly out of a dynamic `sourceRectAtTime()` Alpha Matte shape box.
-4. **Pro Product Slam** — Fast word-level scale-down (`148% -> 100%`) with heavy optical blur (`22px`).
-5. **Center Split Reveal** — Symmetric center-out tracking contraction + scale settle (`92% -> 100%`) + blur.
-6. **Don't Blink Kinetic Pop** — Ultra-snappy `0.30s` rhythmic pop designed for fast music cuts.
-7. **Keynote Subtle Drift [LOOP]** — Gentle continuous ambient breathing (writes to the `[TD-LOOP]` slot).
-
-### 2. IN / OUT (8 Presets)
-8. **Slide Up & Fade** — Clean upward glide with smooth cubic ease.
-9. **Overshoot Pop** — Scale `0% -> 100%` with back overshoot bounce + subtle lift.
-10. **Elastic Drop & Tilt** — Drop from above (`-70px`) with alternating elastic rotation tilt.
-11. **Tracking Expand & Blur** — Cinematic wide tracking pull-in with Gaussian blur focus.
-12. **3D Flip Cascade** — Enables `Per-Character 3D` and flips characters around X-axis (`-95 deg`).
-13. **Decode / Scramble Matrix** — Random character offset scramble locking cleanly into final text.
-14. **Typewriter Crisp** — Zero-fade sharp character-by-character typing (includes spaces).
-15. **Scale & Skew Whip** — High-velocity horizontal whip with italic skew and blur.
-
-### 3. LOOP (6 Seamless Presets)
-16. **Golden Wave Float** — Smooth sinusoidal Y wave + slope-surfing rotation + subtle squash.
-17. **Bouncy Squash & Stretch** — Baseline-anchored elastic hop with volume-preserving squash & rest beat.
-18. **Rhythm Pulse** — Alternating rhythmic pulse per word/unit for maximum readability.
-19. **Luxury Shimmer & Breath** — Slow line breathing paired with a sweeping `Fill Brightness` highlight.
-20. **Retro Rubber Sway** — Skew + rotation + 90°-shifted orbital bob.
-21. **Organic Wiggle Drift** — Multi-harmonic (`1x`, `2x`, `3x`) organic jitter that loops seamlessly.
+- **Live 60fps HTML5 Preview Stage:** Displays `"Rakha Ganteng"` in **Poppins** (loading local user/system Poppins `.ttf` fonts automatically with system fallback) using the exact same easing, stagger, direction, opacity lead-in, tint, glow, 3D flip, mask clipping, and loop math as After Effects. Use `Play / Pause`, `IN / OUT`, or drag the scrubber to inspect any frame.
+- **SVG Ease Speed-Graph:** Displays velocity `v(t)` in solid blue alongside the eased progression `e(t)` in dashed gold, with a live playhead dot synced at 60fps.
+- **Pinned Front Reset Animation Bar (`Auto-Reset ALL on Apply`):**
+  - Always visible below the active tab: **`Reset IN`**, **`Reset LOOP`**, **`Reset OUT`**, and **`Reset ALL`**.
+  - When **`Auto-Reset ALL on Apply`** is checked (default), applying a new preset automatically cleans old `IN`/`LOOP`/`OUT` animators, `[TD-MATTE]` boxes, and `Per-Character 3D` before applying. Uncheck it whenever you want to stack `IN + LOOP + OUT` across separate presets.
 
 ---
 
-## Effect Controls Reference
+## Tabs Overview (24 Presets)
+
+### 1. Apple (10 Presets)
+1. **Keynote Optical Focus** — Signature Apple focus pull: subtle `94%` Z-depth scale, fast opacity (`38%` lead), `20px` optical blur, and `+16` tracking settle (`Apple Decel 25/100`).
+2. **Portal Luminous Reveal** — Creatoroly-style random accent-blue ignition (`Fill Color`) + native AE `Glow` fading cleanly to zero (`Apple Decel 25/100`).
+3. **Creatoroly Tint Pop** — Tight word micro-stagger glide with snappy `Apple UI (40/80)` curve & brief accent-color tint flash.
+4. **Apple Whip Slide** — High-contrast `85/85` center-spike directional glide (`-65px`) with `-2.5 deg` tilt & velocity blur.
+5. **Masked Baseline Reveal** — Razor-sharp line emergence out of a dynamic `sourceRectAtTime()` Alpha Matte box with instant opacity snap (`15%` lead).
+6. **Apple Spring Rise** — Restrained vertical rise (`+30px`), `96% -> 100%` scale, subtle `6px` optical blur, and calibrated `Apple Spring` settle.
+7. **Liquid Glass Float** — Floating UI & headline reveal: `94%` depth scale, `-2 deg` organic tilt, `+26px` rise & `14px` optical blur (ideal for both Text & UI Cards).
+8. **Pro Keynote Impact** — Controlled hardware headline slam (`128% -> 100%`) with fast-clearing `24px` optical blur & tracking tighten.
+9. **Kinetic Cut Pop** — Ultra-snappy `0.28s` rhythmic word pop calibrated for fast Apple commercial music cuts.
+10. **Apple Ambient Sheen [LOOP]** — Subtle seamless micro-breath (`+5px`, `2.5%` scale) + sweeping `Fill Brightness` light sheen.
+
+### 2. IN / OUT (8 Presets)
+11. **Slide Up & Fade** — Clean upward glide with `Smooth Cubic` deceleration and early opacity lead-in.
+12. **Overshoot Pop** — Scale `0% -> 100%` punchy pop with calibrated back overshoot and upward lift.
+13. **Elastic Drop & Tilt** — Drop from above (`-68px`) with alternating elastic rotation tilt.
+14. **Tracking Expand & Blur** — Cinematic wide letter-spacing pull-in (`+35`) paired with Gaussian optical blur (`18px`).
+15. **3D Flip Cascade** — Enables `Per-Character 3D` and flips characters cleanly around the X-axis (`-95 deg`).
+16. **Decode / Scramble Matrix** — Random glyph offset scramble locking sequentially into the crisp final text.
+17. **Typewriter Crisp** — Zero-fade sharp character-by-character typing reveal including spaces.
+18. **Scale & Skew Whip** — High-velocity horizontal whip (`-90px`) with italic skew (`22`) and motion blur (`14px`).
+
+### 3. LOOP (6 Seamless Presets)
+19. **Golden Wave Float** — Smooth sinusoidal vertical wave + slope-aligned rotation + subtle squash.
+20. **Bouncy Squash & Stretch** — Baseline-anchored elastic hop with volume-preserving squash & rest beat.
+21. **Rhythm Pulse** — Alternating rhythmic pulse per word or unit for maximum legibility.
+22. **Luxury Shimmer & Breath** — Slow warm line breathing paired with a sweeping `Fill Brightness` light shimmer.
+23. **Retro Rubber Sway** — Playful orbital sway combining skew, rotation, and 90-deg offset vertical bob.
+24. **Organic Wiggle Drift** — Multi-harmonic (`1x`, `2x`, `3x`) organic jitter that loops 100% seamlessly.
+
+---
+
+## Effect Controls & Post-Apply Adjustment
 
 - **IN / OUT Controls (`TD IN - ...` / `TD OUT - ...`)**
   - `Duration (s)`: Total duration of the animation from first to last unit.
+  - `Ease Curve` *(Dropdown Menu)*: Select any of the 10 easing curves directly in Effect Controls.
+  - `Ease Tension (%)`: Shapes curve sharpness/damping (`25%..150%`, default `100%`).
   - `Stagger (%)`: Overlap spread (`0%` = all together, `95%` = highly sequential).
-  - `Direction`: `1=Forward`, `2=Reverse`, `3=Center Out`, `4=Edges In`, `5=Random`, `6=All Together`.
-  - `Ease Mode`: `1=Apple Spring`, `2=Apple Expo`, `3=Cubic`, `4=In-Out`, `5=Overshoot`, `6=Elastic`, `7=Linear`.
-  - `Power (%)`: Live intensity multiplier for movement, scale, blur, and rotation (`100%` default).
-  - `Random Seed`: Changes shuffle order when `Direction = 5 (Random)`.
-- **LOOP Controls (`TD LOOP - ...`)**
-  - `Sync to Comp`: Keeps loop exact across `thisComp.duration` using integer cycles.
-  - `Cycles per Loop`: Number of full cycles inside comp duration (or manual cycle duration).
-  - `Power (%)` / `Height / Move` / `Tilt / Twist` / `Scale / Squash`: Direct amplitude tuning.
-  - `Wave Spread`: Phase spread across units (`0` = all move in unison).
-  - `Phase Offset`: Degrees (`0–360`) to offset timing between separate layers (e.g., Fill vs Shadow).
-  - `Pulse Width`: Active pulse fraction (`0.05–0.95`) for presets #17, #18, and #19.
-
----
-
-## Layer Marker Retiming
-
-1. Select animated layers and click **Tools > Add IN / OUT Markers** (or add manual markers named `IN` / `OUT`).
-2. Drag the `IN` marker anywhere on the layer bar to delay or shift the intro.
-3. Drag the `OUT` marker to trigger the outro earlier or on a beat hit.
+  - `Direction` *(Dropdown Menu)*: `Forward`, `Reverse`, `Center Out`, `Edges In`, `Random`, `All Together`.
+  - `Power (%)`: Live intensity multiplier for motion, blur, glow, and rotation (`100%` default).
+  - `Accent Color` *(Color Control, tint/glow presets)*: Customize luminous highlight color anytime.
+  - `Random Seed`: Changes shuffle order when `Direction = Random`.
+- **Panel Sync (`Read Layer` & `Update Selected`):** Select any TypeDeck-animated layer and click **Read Layer** to pull its parameters into the panel sliders and Speed Graph, tweak as desired, then click **Update Selected** to push live adjustments onto selected layer(s).
+- **LOOP Controls (`TD LOOP - ...`):** `Sync to Comp`, `Cycles per Loop`, `Manual Dur (s)`, `Power (%)`, `Height / Move`, `Tilt / Twist`, `Scale / Squash`, `Direction` *(Dropdown)*, `Wave Spread`, `Phase Offset`, `Pulse Width`.

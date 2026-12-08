@@ -3,59 +3,51 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
-SOURCE_JSX="$REPO_ROOT/TypeDeck.jsx"
+SOURCE_EXT="$REPO_ROOT/extension"
+BUNDLE_ID="com.khallure.typedeck"
+
 LINK_MODE=0
-if [[ "${1:-}" == "--link" ]]; then
-    LINK_MODE=1
-fi
-
-install_file() {
-    local dst="$1"
-    if [[ "$LINK_MODE" -eq 1 ]]; then
-        ln -sf "$SOURCE_JSX" "$dst"
-        echo "[LINK] Symlinked to: $dst"
-    else
-        cp -f "$SOURCE_JSX" "$dst"
-        echo "[OK] Installed to: $dst"
-    fi
-}
-
-if [[ ! -f "$SOURCE_JSX" ]]; then
-    echo "Error: TypeDeck.jsx not found at $SOURCE_JSX" >&2
-    exit 1
-fi
-
-INSTALLED=0
-
-# 1. User preferences Scripts/ScriptUI Panels (no sudo needed)
-USER_AE_BASE="$HOME/Library/Preferences/Adobe/After Effects"
-if [[ -d "$USER_AE_BASE" ]]; then
-    for ver_dir in "$USER_AE_BASE"/*; do
-        [[ -d "$ver_dir" ]] || continue
-        target_dir="$ver_dir/Scripts/ScriptUI Panels"
-        mkdir -p "$target_dir"
-        install_file "$target_dir/TypeDeck.jsx"
-        INSTALLED=$((INSTALLED + 1))
-    done
-fi
-
-# 2. Fallback / System Applications folder
-for ae_app in /Applications/Adobe\ After\ Effects*; do
-    [[ -d "$ae_app" ]] || continue
-    target_dir="$ae_app/Scripts/ScriptUI Panels"
-    if [[ -d "$ae_app/Scripts" ]]; then
-        mkdir -p "$target_dir" 2>/dev/null || true
-        if install_file "$target_dir/TypeDeck.jsx" 2>/dev/null; then
-            INSTALLED=$((INSTALLED + 1))
-        fi
-    fi
+SYSTEM_MODE=0
+for arg in "$@"; do
+    case "$arg" in
+        --link) LINK_MODE=1 ;;
+        --system) SYSTEM_MODE=1 ;;
+    esac
 done
 
-if [[ "$INSTALLED" -eq 0 ]]; then
-    echo "No After Effects directories writable or found." >&2
-    echo "Copy $SOURCE_JSX manually to /Applications/Adobe After Effects <version>/Scripts/ScriptUI Panels/"
+if [[ ! -f "$SOURCE_EXT/CSXS/manifest.xml" ]]; then
+    echo "Error: CEP extension manifest not found at $SOURCE_EXT/CSXS/manifest.xml" >&2
     exit 1
+fi
+
+# Enable PlayerDebugMode for CSXS.9..13
+for ver in 9 10 11 12 13; do
+    defaults write "com.adobe.CSXS.${ver}" PlayerDebugMode 1 >/dev/null 2>&1 || true
+done
+echo "[OK] Enabled PlayerDebugMode = 1 for com.adobe.CSXS.9..13"
+
+if [[ "$SYSTEM_MODE" -eq 1 ]]; then
+    CEP_ROOT="/Library/Application Support/Adobe/CEP/extensions"
+else
+    CEP_ROOT="$HOME/Library/Application Support/Adobe/CEP/extensions"
+fi
+
+mkdir -p "$CEP_ROOT"
+DEST_EXT="$CEP_ROOT/$BUNDLE_ID"
+
+if [[ -L "$DEST_EXT" ]]; then
+    rm -f "$DEST_EXT"
+elif [[ -d "$DEST_EXT" ]]; then
+    rm -rf "$DEST_EXT"
+fi
+
+if [[ "$LINK_MODE" -eq 1 ]]; then
+    ln -sfn "$SOURCE_EXT" "$DEST_EXT"
+    echo "[LINK] Symlinked: $DEST_EXT -> $SOURCE_EXT"
+else
+    cp -R "$SOURCE_EXT" "$DEST_EXT"
+    echo "[OK] Installed to: $DEST_EXT"
 fi
 
 echo ""
-echo "Done! Restart After Effects and open: Window -> TypeDeck.jsx"
+echo "Done! Restart After Effects and open: Window -> Extensions -> TypeDeck"
